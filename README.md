@@ -1,10 +1,10 @@
 # Multi-Agent Path Finding (MAPF) Project
 
-## 📋 Overview
+## Overview
 
 This project implements and compares several Multi-Agent Path Finding (MAPF) algorithms as part of the "Introduction to AI" course. It includes complete implementations of three solvers with advanced algorithmic improvements and comprehensive comparative analysis.
 
-## 🎯 Implemented Algorithms
+## Implemented Algorithms
 
 ### 1. **Independent Planning**
 - Independent planning for each agent
@@ -30,7 +30,7 @@ This project implements and compares several Multi-Agent Path Finding (MAPF) alg
 - Guarantees same optimal solutions as Standard CBS
 - File: `cbs.py` (parameter `disjoint=True`)
 
-## 🔧 Implemented Features
+## Implemented Features
 
 ### Space-Time A*
 - A* extended to temporal dimension
@@ -49,7 +49,7 @@ This project implements and compares several Multi-Agent Path Finding (MAPF) alg
 - ✅ **Positive constraints** (disjoint splitting)
 - ✅ **Optimized constraint tables**
 
-## 🚀 Usage
+## Usage
 
 ### Installation
 ```bash
@@ -96,7 +96,7 @@ python visualize_benchmark.py --map benchmarks/maze-32-32-2.map \
                               --agents 5
 ```
 
-## 📊 Project Structure
+## Project Structure
 
 ```
 PROJECT/
@@ -154,7 +154,7 @@ On academic Moving AI Lab benchmarks:
 ✅ **Statistical validation**: Wilcoxon test (p < 0.01)
 
 
-## 🎨 Visualizations
+## Visualizations
 
 The project generates several analysis graphs:
 - `comparison_table.png` - Standard vs Disjoint comparison table
@@ -162,7 +162,7 @@ The project generates several analysis graphs:
 - `comparison_table_no_outlier.png` - Without outliers (test_47)
 - Graphs in `benchmark_results/`
 
-## 📊 Performance Analysis
+## Performance Analysis
 
 ### Distribution Breakdown (50 instances)
 - **Disjoint CBS better**: 15 instances (30%)
