@@ -49,26 +49,28 @@ def compute_heuristics(my_map, goal):
 
 def build_constraint_table(constraints, agent):
     ##############################
-    # Task 1.2/1.3: Return a table that constains the list of constraints of
-    #               the given agent for each time step. The table can be used
-    #               for a more efficient constraint violation check in the 
-    #               is_constrained function.
-
-    constraint_table = {}
+    # Task 1.2/1.3 + Improvement: Separate positive and negative constraints
+    # Returns (neg_table, pos_table) for efficient processing
+    
+    neg_table = {}
+    pos_table = {}
     
     for constraint in constraints:
         # Only consider constraints for this specific agent
         if constraint['agent'] == agent:
             timestep = constraint['timestep']
             
-            # Initialize the list for this timestep if it doesn't exist
-            if timestep not in constraint_table:
-                constraint_table[timestep] = []
-            
-            # Add this constraint to the list for this timestep
-            constraint_table[timestep].append(constraint)
+            # Separate by type
+            if constraint.get('positive', False):
+                if timestep not in pos_table:
+                    pos_table[timestep] = []
+                pos_table[timestep].append(constraint)
+            else:
+                if timestep not in neg_table:
+                    neg_table[timestep] = []
+                neg_table[timestep].append(constraint)
     
-    return constraint_table
+    return neg_table, pos_table
 
 
 def get_location(path, time):
@@ -90,31 +92,65 @@ def get_path(goal_node):
     return path
 
 
-def is_constrained(curr_loc, next_loc, next_time, constraint_table):
-    ##############################
-    # Task 1.2/1.3: Check if a move from curr_loc to next_loc at time step next_time violates
-    #               any given constraint. For efficiency the constraints are indexed in a constraint_table
-    #               by time step, see build_constraint_table.
-
-    # Check if there are any constraints for this timestep
-    if next_time not in constraint_table:
+def violates_negative(curr_loc, next_loc, next_time, neg_table):
+    """Checks if the move violates a negative constraint"""
+    if next_time not in neg_table:
         return False
     
-    # Check each constraint for this timestep
-    for constraint in constraint_table[next_time]:
-        # For vertex constraints, check if next_loc is in the constraint's location list
-        if 'loc' in constraint:
-            constraint_locs = constraint['loc']
-            
-            # Vertex constraint: single location (length 1)
-            if len(constraint_locs) == 1:
-                if next_loc == constraint_locs[0]:
-                    return True
-            
-            # Edge constraint: two locations (length 2) - from loc[0] to loc[1]
-            elif len(constraint_locs) == 2:
-                if curr_loc == constraint_locs[0] and next_loc == constraint_locs[1]:
-                    return True
+    for c in neg_table[next_time]:
+        locs = c['loc']
+        if len(locs) == 1:
+            # Negative vertex
+            if next_loc == locs[0]:
+                return True
+        elif len(locs) == 2:
+            # Negative edge
+            if curr_loc == locs[0] and next_loc == locs[1]:
+                return True
+    
+    return False
+
+
+def violates_positive(curr_loc, next_loc, next_time, pos_table):
+    """
+    Checks if the move violates a positive constraint.
+    If there are positive constraints at this timestep, agent MUST satisfy at least one.
+    """
+    if next_time not in pos_table:
+        return False  # No positive constraint -> no obligation
+    
+    # There are positives: must satisfy at least one
+    for c in pos_table[next_time]:
+        locs = c['loc']
+        if len(locs) == 1:
+            # Positive vertex
+            if next_loc == locs[0]:
+                return False  # OK, satisfies this positive
+        elif len(locs) == 2:
+            # Positive edge
+            if curr_loc == locs[0] and next_loc == locs[1]:
+                return False  # OK, satisfies this positive
+    
+    # No positive satisfied -> violation
+    return True
+
+
+def is_constrained(curr_loc, next_loc, next_time, neg_table, pos_table):
+    ##############################
+    # Task 1.2/1.3 + Task 4.1: Improved version with separate tables
+    # Checks negative AND positive constraints
+    """
+    True  -> move from curr_loc to next_loc at next_time violates a constraint
+    False -> move is allowed
+    """
+    
+    # Check positives first (priority)
+    if violates_positive(curr_loc, next_loc, next_time, pos_table):
+        return True
+    
+    # Then negatives
+    if violates_negative(curr_loc, next_loc, next_time, neg_table):
+        return True
     
     return False
 
@@ -151,8 +187,13 @@ def a_star(my_map, start_loc, goal_loc, h_values, agent, constraints, horizon=No
     earliest_goal_timestep = 0
     h_value = h_values[start_loc]
     
-    # Build constraint table for efficient constraint checking
-    constraint_table = build_constraint_table(constraints, agent)
+    # Build constraint tables (separated for efficiency)
+    neg_table, pos_table = build_constraint_table(constraints, agent)
+    
+    # Calculate upper time bound (avoids infinite explorations)
+    earliest_goal_ts = max(neg_table.keys()) if neg_table else 0
+    earliest_goal_ts = max(earliest_goal_ts, max(pos_table.keys()) if pos_table else 0)
+    time_upper_bound = len(my_map) * len(my_map[0]) + earliest_goal_ts
     
     # Add time step to root node (starting at time 0)
     root = {'loc': start_loc, 'g_val': 0, 'h_val': h_value, 'parent': None, 'timestep': 0}
@@ -162,29 +203,37 @@ def a_star(my_map, start_loc, goal_loc, h_values, agent, constraints, horizon=No
     while len(open_list) > 0:
         curr = pop_node(open_list)
         
+        # Improvement 1: Cut branches exceeding time_upper_bound
+        if curr['timestep'] > time_upper_bound:
+            continue
+        
         # Task 2.4: Prune nodes that exceed horizon
         if horizon is not None and curr['timestep'] > horizon:
             continue
             
         #############################
-        # Task 1.4: Adjust the goal test condition to handle goal constraints
+        # Improvement 2: Intelligent goal-check
         if curr['loc'] == goal_loc:
-            # Check if the agent can stay at the goal without violating constraints
-            # We need to ensure the agent can remain at the goal indefinitely
-            goal_safe = True
+            # No constraints -> return immediately
+            if not neg_table and not pos_table:
+                return get_path(curr)
             
-            # Check if there are any future constraints that would prevent staying at goal
-            # We'll check until horizon (if specified) or a reasonable number of timesteps
-            max_check_time = horizon if horizon is not None else curr['timestep'] + 50
+            # Find last constraint
+            last_ts = max(
+                max(neg_table.keys()) if neg_table else 0,
+                max(pos_table.keys()) if pos_table else 0
+            )
             
-            for future_time in range(curr['timestep'], max_check_time):
-                if is_constrained(goal_loc, goal_loc, future_time, constraint_table):
-                    goal_safe = False
+            # Check that "staying at goal" doesn't violate future constraints
+            ok = True
+            for t in range(curr['timestep'] + 1, last_ts + 1):
+                if is_constrained(goal_loc, goal_loc, t, neg_table, pos_table):
+                    ok = False
                     break
             
-            if goal_safe:
+            if ok:
                 return get_path(curr)
-            # If not safe, continue searching for a path that avoids future constraints
+            # Otherwise, continue exploring
         
         # Generate child nodes for moving in 4 directions
         for dir in range(4):
@@ -199,8 +248,8 @@ def a_star(my_map, start_loc, goal_loc, h_values, agent, constraints, horizon=No
             
             child_timestep = curr['timestep'] + 1
             
-            # Check constraints - skip this child if it violates constraints
-            if is_constrained(curr['loc'], child_loc, child_timestep, constraint_table):
+            # Improvement 3: Check constraints with separate tables
+            if is_constrained(curr['loc'], child_loc, child_timestep, neg_table, pos_table):
                 continue
             
             child = {'loc': child_loc,
@@ -223,8 +272,8 @@ def a_star(my_map, start_loc, goal_loc, h_values, agent, constraints, horizon=No
         # Task 1.1 Step 3: Add a child node where the agent waits in its current cell
         wait_timestep = curr['timestep'] + 1
         
-        # Check constraints for waiting action
-        if not is_constrained(curr['loc'], curr['loc'], wait_timestep, constraint_table):
+        # Check constraints for waiting action (with separate tables)
+        if not is_constrained(curr['loc'], curr['loc'], wait_timestep, neg_table, pos_table):
             wait_child = {'loc': curr['loc'],
                          'g_val': curr['g_val'] + 1,
                          'h_val': curr['h_val'],  # Same location, same heuristic

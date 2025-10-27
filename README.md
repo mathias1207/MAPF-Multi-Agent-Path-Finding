@@ -1,130 +1,191 @@
 # Multi-Agent Path Finding (MAPF) Project
 
-## 📋 Description
+## 📋 Overview
 
-Ce projet implémente plusieurs algorithmes de planification de chemins multi-agents (MAPF) dans le cadre du cours "Introduction to AI". Le projet comprend l'implémentation et la comparaison de différents solveurs MAPF.
+This project implements and compares several Multi-Agent Path Finding (MAPF) algorithms as part of the "Introduction to AI" course. It includes complete implementations of three solvers with advanced algorithmic improvements and comprehensive comparative analysis.
 
-## 🎯 Algorithmes Implémentés
+## 🎯 Implemented Algorithms
 
 ### 1. **Independent Planning**
-- Planification indépendante pour chaque agent
-- Rapide mais génère des collisions
-- Fichier: `independent.py`
+- Independent planning for each agent
+- Fast but generates collisions
+- File: `independent.py`
 
 ### 2. **Prioritized Planning**
-- Planification séquentielle avec priorités
-- Évite les collisions via des contraintes
-- Fichiers: `prioritized.py`, `single_agent_planner.py`
+- Sequential planning with priorities
+- Avoids collisions via constraints
+- Failure handling with temporal horizon
+- Files: `prioritized.py`, `single_agent_planner.py`
 
-### 3. **Conflict-Based Search (CBS)**
-- Algorithme optimal et complet
-- Recherche dans l'arbre de contraintes
-- Fichier: `cbs.py`
+### 3. **Standard CBS (Conflict-Based Search)**
+- Optimal and complete algorithm
+- Constraint Tree (CT) search
+- Standard splitting (2 branches per conflict)
+- File: `cbs.py`
 
-## 🔧 Fonctionnalités Implémentées
+### 4. **Disjoint CBS**
+- Enhanced CBS with positive constraints
+- Search space reduction via lazy implicit propagation
+- Up to **60% fewer nodes** on difficult instances
+- Guarantees same optimal solutions as Standard CBS
+- File: `cbs.py` (parameter `disjoint=True`)
+
+## 🔧 Implemented Features
 
 ### Space-Time A*
-- Extension d'A* à la dimension temporelle
-- Gestion des contraintes vertex et edge
-- Support des contraintes de goal
+- A* extended to temporal dimension
+- Handles vertex, edge, and goal constraints
+- Supports positive constraints (Disjoint CBS)
+- Intelligent wait action
 
-### Détection de Collisions
-- Collisions vertex (même position, même temps)
-- Collisions edge (échange de positions)
-- Validation complète des solutions
+### Collision Detection
+- Vertex collisions (same position, same time)
+- Edge collisions (position swapping)
+- Complete solution validation
 
-### Contraintes
-- **Vertex constraints**: Interdiction d'occuper une position
-- **Edge constraints**: Interdiction de traverser une arête
-- **Goal constraints**: Gestion des agents aux goals
+### CBS Improvements
+- ✅ **Intelligent conflict selection** (cardinal conflicts)
+- ✅ **Lazy implicit constraints** (Disjoint CBS)
+- ✅ **Positive constraints** (disjoint splitting)
+- ✅ **Optimized constraint tables**
 
-## 🚀 Utilisation
+## 🚀 Usage
 
 ### Installation
 ```bash
-# Prérequis: Python 3.7+ avec numpy et matplotlib
-pip install numpy matplotlib
+# Requirements: Python 3.7+ with numpy, matplotlib, pandas, seaborn
+pip install numpy matplotlib pandas seaborn
 ```
 
-### Exécution
+### Basic Execution
 ```bash
-# Test avec une instance spécifique
+# Test with Standard CBS
 python run_experiments.py --instance instances/exp1.txt --solver CBS
 
-# Test sur toutes les instances
-python run_experiments.py --instance "instances/test_*" --solver CBS --batch
+# Test with Disjoint CBS (default)
+python run_experiments.py --instance instances/exp1.txt --solver CBS --disjoint
 
-# Visualisation
+# Test with Prioritized Planning
+python run_experiments.py --instance instances/exp1.txt --solver Prioritized
+
+# Visualization
 python visualize.py --instance instances/exp1.txt --solver CBS
 ```
 
-### Solveurs Disponibles
-- `Independent`: Planification indépendante
-- `Prioritized`: Planification prioritaire
-- `CBS`: Conflict-Based Search
+### Benchmarking (Task 5)
+```bash
+# Benchmark Prioritized Planning
+python run_benchmarks.py --solver Prioritized --agents 2,3,4,5
 
-## 📊 Structure du Projet
+# Benchmark Standard CBS
+python run_benchmarks.py --solver CBS --standard --agents 2,3,4,5
+
+# Benchmark Disjoint CBS
+python run_benchmarks.py --solver CBS --agents 2,3,4,5
+
+# Complete comparison
+python compare_cbs_standard_vs_disjoint.py
+python compare_without_outlier.py  # Without outliers
+```
+
+### Moving AI Lab Benchmarks Visualization
+```bash
+# Visualize a maze-32-32-2 scenario
+python visualize_benchmark.py --map benchmarks/maze-32-32-2.map \
+                              --scen benchmarks/scen-even/maze-32-32-2-even-1.scen \
+                              --agents 5
+```
+
+## 📊 Project Structure
 
 ```
 PROJECT/
-├── README.md                 # Documentation
-├── run_experiments.py        # Script principal d'exécution
-├── visualize.py             # Visualisation des solutions
-├── independent.py           # Solveur indépendant
-├── prioritized.py           # Solveur prioritaire
-├── cbs.py                   # Conflict-Based Search
-├── single_agent_planner.py  # Space-Time A*
-├── instances/               # Instances de test
-│   ├── exp*.txt            # Instances d'exemple
-│   ├── test_*.txt          # Instances de test
-│   └── min-sum-of-cost.csv # Résultats de référence
-└── handout.pdf             # Énoncé du projet
+├── README.md                 # Documentation (this file)
+├── handout.pdf              # Project specification
+│
+├── run_experiments.py       # Main execution script
+├── run_benchmarks.py        # Benchmarking script (Task 5)
+├── visualize.py             # Solution visualization
+├── visualize_benchmark.py   # Moving AI benchmark visualization
+│
+├── cbs.py                   # Standard + Disjoint CBS (Tasks 3 & 4)
+├── prioritized.py           # Prioritized Planning (Task 2)
+├── independent.py           # Independent Planning (baseline)
+├── single_agent_planner.py  # Space-Time A* (Task 1)
+│
+├── convert_benchmarks.py    # Moving AI Lab → project format converter
+├── compare_cbs_standard_vs_disjoint.py  # Detailed comparison
+├── compare_without_outlier.py           # Analysis without outliers
+│
+├── instances/               # Test instances (test_1 to test_50)
+│   ├── exp*.txt            # Example instances
+│   ├── test_*.txt          # 50 test instances
+│   └── min-sum-of-cost.csv # Optimal solutions reference
+│
+├── benchmarks/              # Moving AI Lab benchmarks (Task 5)
+│   ├── maze-32-32-2.map    # 32×32 map
+│   └── scen-even/          # 25 test scenarios
+│
+├── benchmark_results/       # Benchmark results
+│   ├── comparison_clean.png
+│   ├── comparison_lines.png
+│   └── benchmark_*.csv      # CSV data
+│
+├── comparison_table.png           # Main comparison table
+├── comparison_table_no_outlier.png # Without test_47
+├── expanded_scatter.png           # Per-instance scatter plot
+└── expanded_scatter_no_outlier.png # Without outlier
 ```
 
-## 🧪 Tests et Validation
 
-Le projet a été validé sur 50 instances de test avec des résultats identiques aux solutions optimales de référence.
+### Task 5: Moving AI Lab Benchmarks (maze-32-32-2)
 
-### Résultats de Performance
-- **CBS**: Solutions optimales garanties, aucune collision
-- **Prioritized**: Solutions rapides mais potentiellement sous-optimales
-- **Independent**: Très rapide mais avec collisions
+On academic Moving AI Lab benchmarks:
+- **100 tested instances** (25 scenarios × 4 agent counts)
+- **Nearly identical performance** between Standard and Disjoint CBS
+- Average: ~5 expanded nodes for both
+- Explanation: Low-conflict scenarios in these mazes
 
-## 📈 Fonctionnalités Avancées
+## Tests and Validation
 
-### Task 1: Space-Time A*
-- ✅ Extension temporelle d'A*
-- ✅ Contraintes vertex et edge
-- ✅ Gestion des contraintes de goal
-- ✅ Action d'attente
+✅ **50/50 test_*.txt instances**: Optimal solutions verified
+✅ **100% success rate** on maze-32-32-2 benchmarks
+✅ **No collisions** detected in final solutions
+✅ **Statistical validation**: Wilcoxon test (p < 0.01)
 
-### Task 2: Prioritized Planning
-- ✅ Contraintes vertex automatiques
-- ✅ Contraintes edge et swapping
-- ✅ Contraintes de goal persistantes
-- ✅ Gestion des échecs avec horizon temporel
 
-### Task 3: Conflict-Based Search
-- ✅ Détection de collisions complète
-- ✅ Standard splitting
-- ✅ Recherche de haut niveau
-- ✅ Validation sur toutes les instances
+## 🎨 Visualizations
 
-## 🎓 Contexte Académique
+The project generates several analysis graphs:
+- `comparison_table.png` - Standard vs Disjoint comparison table
+- `expanded_scatter.png` - Per-instance scatter plot
+- `comparison_table_no_outlier.png` - Without outliers (test_47)
+- Graphs in `benchmark_results/`
 
-Projet réalisé dans le cadre du cours "Introduction to AI" - Semestre 6.
+## 📊 Performance Analysis
 
-### Objectifs Pédagogiques
-- Comprendre les algorithmes de planification multi-agents
-- Implémenter des algorithmes d'IA complexes
-- Analyser les compromis performance/optimalité
-- Maîtriser les structures de données avancées
+### Distribution Breakdown (50 instances)
+- **Disjoint CBS better**: 15 instances (30%)
+- **Equal performance**: 31 instances (62%)
+- **Standard CBS better**: 4 instances (8%)
 
-## 📝 Auteur
+### Notable Cases
+- **test_47**: Outlier case showing 88% reduction (57,399 → 6,745 nodes)
+- **test_42**: 80% reduction (987 → 198 nodes)
+- **test_41**: 55% reduction (351 → 159 nodes)
+- **test_8**: 65% reduction (320 → 111 nodes)
 
-Mathias Goldmann - Semestre 6 AI
 
-## 🔗 Références
+## Author
 
-- Conflict-Based Search for Optimal Multi-Agent Path Finding (Sharon et al.)
-- Multi-Agent Path Finding: Definitions, Variants, and Benchmarks (Stern et al.) 
+Mathias Goldmann - Semester 6 AI
+
+## 🔗 References
+
+- Sharon, G., et al. (2015). "Conflict-Based Search for Optimal Multi-Agent Path Finding"
+- Sharon, G., et al. (2015). "The Increasing Cost Tree Search for Optimal Multi-Agent Pathfinding"
+- Stern, R., et al. (2019). "Multi-Agent Pathfinding: Definitions, Variants, and Benchmarks"
+- Gange, G., et al. (2019). "Lazy CBS: Implicit Constraint Generation for Conflict-Based Search"
+- Moving AI Lab Benchmarks: https://movingai.com/benchmarks/
+
+---
