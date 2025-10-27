@@ -113,9 +113,7 @@ PROJECT/
 ├── independent.py           # Independent Planning (baseline)
 ├── single_agent_planner.py  # Space-Time A* (Task 1)
 │
-├── convert_benchmarks.py    # Moving AI Lab → project format converter
-├── compare_cbs_standard_vs_disjoint.py  # Detailed comparison
-├── compare_without_outlier.py           # Analysis without outliers
+├── compare_cbs_standard_vs_disjoint.py  # Detailed CBS comparison script
 │
 ├── instances/               # Test instances (test_1 to test_50)
 │   ├── exp*.txt            # Example instances
@@ -126,15 +124,17 @@ PROJECT/
 │   ├── maze-32-32-2.map    # 32×32 map
 │   └── scen-even/          # 25 test scenarios
 │
-├── benchmark_results/       # Benchmark results
-│   ├── comparison_clean.png
-│   ├── comparison_lines.png
-│   └── benchmark_*.csv      # CSV data
-│
-├── comparison_table.png           # Main comparison table
-├── comparison_table_no_outlier.png # Without test_47
-├── expanded_scatter.png           # Per-instance scatter plot
-└── expanded_scatter_no_outlier.png # Without outlier
+└── results/                 # All results and analysis
+    ├── comparison_table.png                        # Task 4: Main comparison table
+    ├── comparison_table_no_outlier.png             # Task 4: Without test_47
+    ├── expanded_scatter.png                        # Task 4: Scatter plot
+    ├── cbs_standard_vs_disjoint_comparison.png     # Task 4: Detailed graphs
+    ├── cbs_comparison_standard_vs_disjoint.csv     # Task 4: Raw data
+    │
+    └── benchmark_results/   # Task 5: Moving AI Lab results
+        ├── comparison_clean.png
+        ├── comparison_lines.png
+        └── benchmark_*.csv  # CSV data
 ```
 
 
@@ -157,10 +157,10 @@ On academic Moving AI Lab benchmarks:
 ## Visualizations
 
 The project generates several analysis graphs:
-- `comparison_table.png` - Standard vs Disjoint comparison table
-- `expanded_scatter.png` - Per-instance scatter plot
-- `comparison_table_no_outlier.png` - Without outliers (test_47)
-- Graphs in `benchmark_results/`
+- `results/comparison_table.png` - Standard vs Disjoint comparison table
+- `results/expanded_scatter.png` - Per-instance scatter plot
+- `results/comparison_table_no_outlier.png` - Without outliers (test_47)
+- `results/benchmark_results/` - Task 5 benchmark graphs
 
 ## Performance Analysis
 
