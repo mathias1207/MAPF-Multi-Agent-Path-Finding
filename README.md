@@ -44,10 +44,10 @@ This project implements and compares several Multi-Agent Path Finding (MAPF) alg
 - Complete solution validation
 
 ### CBS Improvements
-- ✅ **Intelligent conflict selection** (cardinal conflicts)
-- ✅ **Lazy implicit constraints** (Disjoint CBS)
-- ✅ **Positive constraints** (disjoint splitting)
-- ✅ **Optimized constraint tables**
+- **Intelligent conflict selection** (cardinal conflicts)
+- **Lazy implicit constraints** (Disjoint CBS)
+- **Positive constraints** (disjoint splitting)
+- **Optimized constraint tables**
 
 ## Usage
 
@@ -148,10 +148,10 @@ On academic Moving AI Lab benchmarks:
 
 ## Tests and Validation
 
-✅ **50/50 test_*.txt instances**: Optimal solutions verified
-✅ **100% success rate** on maze-32-32-2 benchmarks
-✅ **No collisions** detected in final solutions
-✅ **Statistical validation**: Wilcoxon test (p < 0.01)
+**50/50 test_*.txt instances**: Optimal solutions verified
+**100% success rate** on maze-32-32-2 benchmarks
+**No collisions** detected in final solutions
+**Statistical validation**: Wilcoxon test (p < 0.01)
 
 
 ## Visualizations
